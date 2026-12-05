@@ -117,10 +117,6 @@ fn bootindex(n: Option<u32>) -> String {
 struct Argv(Vec<OsString>);
 
 impl Argv {
-    fn flag(&mut self, flag: &str) {
-        self.0.push(flag.into());
-    }
-
     fn pair(&mut self, flag: &str, value: impl Into<OsString>) {
         self.0.push(flag.into());
         self.0.push(value.into());
@@ -140,7 +136,11 @@ pub fn argv(
     let mut a = Argv(vec![tools.qemu.clone().into()]);
     let memory = format!("{}G", cfg.memory.size_gib);
     a.pair("-name", cfg.name.as_str());
-    a.flag("-enable-kvm");
+    // On Intel, KVM maps guest memory write-back whatever the guest's page attributes say unless
+    // QEMU turns that off. The GPU reads write-combined buffers without snooping, so it would miss
+    // whatever the guest's writes left in the CPU cache. KVM only allows it on CPUs that snoop
+    // their own caches, and auto leaves the rest starting as before.
+    a.pair("-accel", "kvm,honor-guest-pat=auto");
     let mut machine = "q35,smm=on,memory-backend=mem".to_owned();
 
     if cfg.machine.iommu {

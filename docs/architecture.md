@@ -63,7 +63,8 @@ button with whoever got the first press, and switches devices only while no gues
 ## VM
 
 A definition (`crates/loophole-vm/src/config`) becomes one QEMU command line
-(`crates/loophole-vm/src/argv.rs`): q35 with SMM, KVM, `-cpu host` with Hyper-V enlightenments
+(`crates/loophole-vm/src/argv.rs`): q35 with SMM, KVM honoring the guest's page attributes (so the
+GPU sees writes to write-combined buffers), `-cpu host` with Hyper-V enlightenments
 for Windows, memory in a memfd (optionally on huge pages), OVMF with Secure Boot support but no
 enrolled keys, swtpm, `-blockdev` disks (images or host disks on NVMe, virtio-blk or SATA), e1000e
 or virtio-net adapters, HD Audio to PipeWire, a USB tablet, USB and VFIO passthrough, and CD
