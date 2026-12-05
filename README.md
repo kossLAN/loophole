@@ -99,20 +99,3 @@ Whether Easy Anti-Cheat lets a game run in a VM is up to Epic and the game.
   };
 }
 ```
-
-`users` get the `kvm` and `render` groups. `vfio` turns on the IOMMU, gives the listed PCI devices
-to vfio-pci at boot and lifts the users' locked-memory limit. `blockDevices` and `usbDevices` give
-the users access to those disks and devices, and `hugepages` reserves a pool at boot.
-
-A VM joins the LAN through a TAP device on a bridge, both set up in your NixOS config:
-
-```nix
-networking = {
-    bridges.br0.interfaces = [ "enp5s0" "tap-win11" ];
-    interfaces.tap-win11 = {
-        virtual = true;
-        virtualType = "tap";
-        virtualOwner = "alice";
-    };
-};
-```
