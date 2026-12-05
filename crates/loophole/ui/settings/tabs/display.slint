@@ -28,7 +28,7 @@ export component DisplayTab inherits CardFlow {
                 mono: true;
             }
         }
-        FormRow {
+        if Edit.windows: FormRow {
             label: "Clipboard";
             icon: Icons.clipboard;
             hint: "Shares text with the guest's loophole agent";

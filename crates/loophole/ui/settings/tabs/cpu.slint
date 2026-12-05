@@ -47,7 +47,7 @@ export component CpuTab inherits CardFlow {
         if Edit.vm.manual-topology: FormRow {
             label: "Sockets";
             icon: Icons.cpu;
-            hint: "Up to 2 for Windows client editions";
+            hint: Edit.windows ? "Up to 2 for Windows client editions" : "Up to 2";
             NumberField {
                 value <=> Edit.vm.sockets;
                 minimum: 1;
@@ -76,7 +76,7 @@ export component CpuTab inherits CardFlow {
                 enabled: !Edit.locked;
             }
         }
-        FormRow {
+        if Edit.windows: FormRow {
             label: "Hyper-V enlightenments";
             icon: Icons.sliders-horizontal;
             hint: "Paravirtual timers and interrupts";

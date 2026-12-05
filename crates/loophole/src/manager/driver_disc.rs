@@ -12,6 +12,10 @@ impl Manager {
         self.tools.as_ref().is_ok_and(|t| t.driver_disc.is_some())
     }
 
+    fn disc_wanted(&self) -> bool {
+        self.vms.iter().any(|v| v.cfg.guest.os.windows()) || self.editor.creates_windows()
+    }
+
     pub(super) fn show_disc(&self) {
         let available = self.driver_disc_available();
         let edit = self.settings.global::<Edit>();
@@ -20,11 +24,20 @@ impl Manager {
         edit.set_driver_disc_hint(self.disc.hint(available).into());
     }
 
+    // The first check waits for a Windows VM, Linux guests have no use for the disc.
+    pub(super) fn want_disc(this: &Rc<RefCell<Self>>) {
+        let unchecked = this.borrow().disc.status == Status::Checking;
+
+        if unchecked {
+            Self::fetch_disc(this);
+        }
+    }
+
     pub(super) fn fetch_disc(this: &Rc<RefCell<Self>>) {
         let have = {
             let mut m = this.borrow_mut();
 
-            if m.disc.status == Status::Pinned || m.fetching {
+            if m.disc.status == Status::Pinned || m.fetching || !m.disc_wanted() {
                 return;
             }
 

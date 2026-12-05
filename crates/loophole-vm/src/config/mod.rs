@@ -77,7 +77,13 @@ choice! { pub enum NicModel { E1000e = "e1000e", Virtio = "virtio" } default E10
 choice! { pub enum NetBackend { User = "user", Tap = "tap" } default User }
 choice! { pub enum Proto { Tcp = "tcp", Udp = "udp" } default Tcp }
 choice! { pub enum Capture { Auto = "auto", Manual = "manual", Never = "never" } default Auto }
-choice! { pub enum Windows { Eleven = "Windows 11", Ten = "Windows 10" } default Eleven }
+choice! { pub enum Os { Windows11 = "Windows 11", Windows10 = "Windows 10", Linux = "Linux" } default Windows11 }
+
+impl Os {
+    pub const fn windows(self) -> bool {
+        matches!(self, Self::Windows11 | Self::Windows10)
+    }
+}
 
 const fn yes() -> bool {
     true
@@ -425,13 +431,15 @@ impl Default for Display {
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct Guest {
-    pub windows: Windows,
+    #[serde(alias = "windows")]
+    pub os: Os,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct Machine {
     pub tpm: bool,
+    pub iommu: bool,
     pub options: String,
     pub extra_args: Vec<String>,
 }
@@ -440,6 +448,7 @@ impl Default for Machine {
     fn default() -> Self {
         Self {
             tpm: true,
+            iommu: false,
             options: String::new(),
             extra_args: Vec::new(),
         }
@@ -493,6 +502,15 @@ impl VmConfig {
 
     pub fn to_toml(&self) -> Result<String> {
         Ok(toml::to_string(self)?)
+    }
+
+    // The driver disc and the clipboard's agent are Windows programs.
+    pub const fn driver_disc(&self) -> bool {
+        self.guest.os.windows() && self.media.driver_disc
+    }
+
+    pub const fn clipboard(&self) -> bool {
+        self.guest.os.windows() && self.display.clipboard
     }
 
     pub fn owned_images(&self) -> Vec<&Path> {

@@ -143,6 +143,10 @@ pub fn argv(
     a.flag("-enable-kvm");
     let mut machine = "q35,smm=on,memory-backend=mem".to_owned();
 
+    if cfg.machine.iommu {
+        machine += ",kernel-irqchip=split";
+    }
+
     if !cfg.machine.options.trim().is_empty() {
         machine = format!("{machine},{}", cfg.machine.options.trim());
     }
@@ -151,9 +155,28 @@ pub fn argv(
     a.pair("-global", "driver=cfi.pflash01,property=secure,value=on");
     a.pair("-global", "ICH9-LPC.disable_s3=1");
     a.pair("-global", "ICH9-LPC.disable_s4=1");
+
+    // PCI devices take their DMA address space when QEMU creates them, so the IOMMU comes first.
+    if cfg.machine.iommu {
+        let caching = if cfg.pci.is_empty() {
+            ""
+        } else {
+            ",caching-mode=on"
+        };
+        a.pair("-device", format!("intel-iommu,intremap=on{caching}"));
+    }
+
+    // Only modern virtio devices can send their DMA through the IOMMU, and the root bus makes
+    // them transitional.
+    let virtio = if cfg.machine.iommu {
+        ",disable-legacy=on,iommu_platform=on"
+    } else {
+        ""
+    };
+
     a.pair(
         "-cpu",
-        if cfg.cpu.hyperv {
+        if cfg.cpu.hyperv && cfg.guest.os.windows() {
             format!("host,{HYPERV},-svm,-vmx")
         } else {
             "host,-svm,-vmx".into()
@@ -253,7 +276,9 @@ pub fn argv(
                         .map(|s| format!(",serial={}", escaped(s)))
                         .unwrap_or_default();
 
-                    format!("virtio-blk-pci,drive=disk{i},addr={addr:#x}{serial}{blocks}{boot}")
+                    format!(
+                        "virtio-blk-pci,drive=disk{i},addr={addr:#x}{serial}{blocks}{boot}{virtio}"
+                    )
                 },
                 DiskBus::Sata => {
                     let device = format!(
@@ -267,21 +292,22 @@ pub fn argv(
         );
     }
 
-    let drives = [
-        (
-            INSTALL_DRIVE,
-            cfg.media.install.as_deref(),
-            cfg.media.install_boot_order,
-        ),
-        (
+    let mut drives = vec![(
+        INSTALL_DRIVE,
+        cfg.media.install.as_deref(),
+        cfg.media.install_boot_order,
+    )];
+
+    if cfg.guest.os.windows() {
+        drives.push((
             DRIVER_DRIVE,
             tools
                 .driver_disc
                 .as_deref()
                 .filter(|_| cfg.media.driver_disc),
             None,
-        ),
-    ];
+        ));
+    }
 
     for (i, (id, media, boot)) in drives.into_iter().enumerate() {
         let mut drive = OsString::from(format!("if=none,id=cd{i},media=cdrom,readonly=on"));
@@ -326,10 +352,19 @@ pub fn argv(
             NicModel::Virtio => "virtio-net-pci",
         };
 
+        let platform = if n.model == NicModel::Virtio {
+            virtio
+        } else {
+            ""
+        };
+
         let mac = n.mac.map(|m| format!(",mac={m}")).unwrap_or_default();
         a.pair(
             "-device",
-            format!("{model},netdev=net{i},addr={:#x}{mac}", nic_slot(i)),
+            format!(
+                "{model},netdev=net{i},addr={:#x}{mac}{platform}",
+                nic_slot(i)
+            ),
         );
     }
 
@@ -379,15 +414,19 @@ pub fn argv(
     );
     a.pair("-qmp", option("unix:", &run.qmp(), ",server=on,wait=off"));
     a.pair("-serial", option("file:", &run.serial(), ""));
-    a.pair(
-        "-chardev",
-        option(
-            "socket,id=clipboard,path=",
-            &run.clipboard(),
-            ",server=on,wait=off",
-        ),
-    );
-    a.pair("-device", "isa-serial,chardev=clipboard,index=1");
+
+    if cfg.guest.os.windows() {
+        a.pair(
+            "-chardev",
+            option(
+                "socket,id=clipboard,path=",
+                &run.clipboard(),
+                ",server=on,wait=off",
+            ),
+        );
+        a.pair("-device", "isa-serial,chardev=clipboard,index=1");
+    }
+
     a.pair("-monitor", "none");
     a.pair("-pidfile", run.pid());
 
@@ -406,7 +445,7 @@ pub fn argv(
     a.pair(
         "-device",
         format!(
-            "virtio-vga-gl,id=gpu,blob=on,hostmem={}G,drm_native_context=on,addr={:#x}",
+            "virtio-vga-gl,id=gpu,blob=on,hostmem={}G,drm_native_context=on,addr={:#x}{virtio}",
             cfg.gpu.window_gib,
             slot::GPU
         ),

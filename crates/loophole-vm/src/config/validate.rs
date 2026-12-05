@@ -66,7 +66,12 @@ impl VmConfig {
         if !(1..=2).contains(&self.cpu.sockets) {
             err(
                 Section::Cpu,
-                "sockets: 1 or 2, as Windows client editions allow".into(),
+                if self.guest.os.windows() {
+                    "sockets: 1 or 2, as Windows client editions allow"
+                } else {
+                    "sockets: 1 or 2"
+                }
+                .into(),
             );
         }
 
@@ -232,6 +237,13 @@ impl VmConfig {
 
         if !bootable {
             out.push(Issue::warning(Section::Boot, "nothing is set to boot"));
+        }
+
+        if self.machine.iommu && !self.pci.is_empty() {
+            out.push(Issue::warning(
+                Section::Boot,
+                "behind the virtual IOMMU, PCI passthrough maps memory each time the guest asks and runs slower",
+            ));
         }
 
         if !self.input.tablet && self.display.capture == super::Capture::Never {

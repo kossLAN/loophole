@@ -27,7 +27,10 @@ use crate::screen::{Options, Screen};
 pub use crate::ui::{ViewerWindow, VmItem};
 
 #[derive(Parser)]
-#[command(version, about = "Run Windows VMs on the host's AMD GPU and show them")]
+#[command(
+    version,
+    about = "Run Windows and Linux VMs on the host's AMD GPU and show them"
+)]
 struct Cli {
     #[command(subcommand)]
     command: Option<Command>,
@@ -139,7 +142,7 @@ fn view(args: ViewArgs) -> Result<()> {
             }
 
             let run = RunPaths::new(&name);
-            let clipboard = cfg.display.clipboard.then(|| run.clipboard());
+            let clipboard = cfg.clipboard().then(|| run.clipboard());
             (run.qmp(), clipboard, cfg.display)
         },
         (None, None) => unreachable!("clap requires one"),
@@ -203,7 +206,7 @@ fn start(name: &str) -> Result<()> {
     let cfg = config::load(name)?;
     let mut tools = Tools::from_env()?;
 
-    if cfg.media.driver_disc && tools.driver_disc.is_none() && !driver_disc::pinned() {
+    if cfg.driver_disc() && tools.driver_disc.is_none() && !driver_disc::pinned() {
         let fetched = driver_disc::latest().and_then(|release| {
             eprintln!("loophole: downloading the driver disc, {}", release.build);
             driver_disc::download(&release, |_, _| {})

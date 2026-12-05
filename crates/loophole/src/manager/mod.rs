@@ -162,6 +162,7 @@ impl Manager {
                     move || {
                         if let Some(m) = me.upgrade() {
                             m.borrow_mut().refresh_editor();
+                            Self::want_disc(&m);
                         }
                     },
                 );
@@ -254,13 +255,14 @@ impl Manager {
             .iter()
             .map(|v| VmItem {
                 name: v.cfg.name.as_str().into(),
-                windows: v.cfg.guest.windows.as_str().into(),
+                os: v.cfg.guest.os.as_str().into(),
+                windows: v.cfg.guest.os.windows(),
                 state: v.state.as_str().into(),
                 summary: summary(&v.cfg).into(),
                 running: v.state.running(),
                 paused: v.state == State::Paused,
                 install_media: v.cfg.media.install.is_some(),
-                driver_disc: available && v.cfg.media.driver_disc,
+                driver_disc: available && v.cfg.driver_disc(),
             })
             .collect();
         let item = |name: &str| {

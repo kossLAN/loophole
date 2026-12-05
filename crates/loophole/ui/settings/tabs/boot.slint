@@ -105,11 +105,21 @@ export component BootTab inherits CardFlow {
         FormRow {
             label: "TPM 2.0";
             icon: Icons.shield-check;
-            hint: "Required by Windows 11";
+            hint: Edit.windows ? "Required by Windows 11" : "Measured boot, needed by Easy Anti-Cheat";
             Switch {
                 checked <=> Edit.vm.tpm;
                 enabled: !Edit.locked;
                 label: "TPM 2.0";
+            }
+        }
+        FormRow {
+            label: "Virtual IOMMU";
+            icon: Icons.shield-check;
+            hint: "Needed by Easy Anti-Cheat on Linux, costs some disk and network speed";
+            Switch {
+                checked <=> Edit.vm.iommu;
+                enabled: !Edit.locked;
+                label: "Virtual IOMMU";
             }
         }
     }

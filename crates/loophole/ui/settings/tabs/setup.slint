@@ -15,11 +15,12 @@ export component SetupTab inherits CardFlow {
             }
         }
         FormRow {
-            label: "Version";
+            label: "System";
             icon: Icons.app-window;
+            hint: Edit.windows ? "Uses the loophole driver disc" : "Linux 6.14+ and Mesa 25.0+ with amdgpu virtio";
             Segmented {
-                model: Edit.options.windows;
-                current-index <=> Edit.vm.windows;
+                model: Edit.options.systems;
+                current-index <=> Edit.vm.os;
             }
         }
     }

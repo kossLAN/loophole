@@ -64,7 +64,7 @@ export component NetworkTab inherits HorizontalLayout {
                     FormRow {
                         label: "Model";
                         icon: Icons.ethernet-port;
-                        hint: nic.model == 0 ? "Driver built into Windows" : "Fastest, needs virtio-win";
+                        hint: !Edit.windows ? (nic.model == 0 ? "Driver built into Linux" : "Fastest, built into Linux") : nic.model == 0 ? "Driver built into Windows" : "Fastest, needs virtio-win";
                         Select {
                             model: Edit.options.nic-models;
                             current-index <=> nic.model;

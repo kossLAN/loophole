@@ -41,7 +41,7 @@ component VmRow inherits Rectangle {
                 overflow: elide;
             }
             Text {
-                text: root.vm.windows;
+                text: root.vm.os;
                 color: Theme.muted;
                 font-size: Theme.font-xs;
                 overflow: elide;
@@ -228,7 +228,7 @@ export component VmListWindow inherits Window {
                         horizontal-alignment: center;
                     }
                     Text {
-                        text: "Create one from a Windows 11 ISO";
+                        text: "Create one from a Windows or Linux installation ISO";
                         color: Theme.muted;
                         horizontal-alignment: center;
                     }

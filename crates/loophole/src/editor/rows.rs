@@ -79,7 +79,7 @@ impl Editor {
                     },
                 ),
                 BootKind::InstallDrive => (
-                    "Windows installation drive".into(),
+                    "Installation drive".into(),
                     if install.is_empty() {
                         "empty".into()
                     } else {

@@ -95,9 +95,8 @@ pub fn parse(table: toml::Table) -> Result<VmConfig> {
         boot: Boot::default(),
         display: Display::default(),
         machine: Machine {
-            tpm: true,
-            options: String::new(),
             extra_args: old.extra_args,
+            ..Machine::default()
         },
         guest: Guest::default(),
     })

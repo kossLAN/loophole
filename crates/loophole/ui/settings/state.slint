@@ -8,7 +8,7 @@ export enum Picking { closed, disks, pci, usb }
 
 export struct VmEdit {
     name: string,
-    windows: int,
+    os: int,
     sockets: int,
     cores: int,
     threads: int,
@@ -29,6 +29,7 @@ export struct VmEdit {
     capture: int,
     clipboard: bool,
     tpm: bool,
+    iommu: bool,
     machine-options: string,
     extra-args: string,
 }
@@ -111,7 +112,7 @@ export struct EditOptions {
     backends: [string],
     protos: [string],
     captures: [string],
-    windows: [string],
+    systems: [string],
 }
 
 export struct HostDiskItem {
@@ -149,6 +150,7 @@ export global Edit {
     in property <[string]> warnings;
     in property <string> summary;
     in property <bool> dirty;
+    in property <bool> windows;
     in property <bool> driver-disc-available;
     in property <string> driver-disc-name;
     in property <string> driver-disc-hint;

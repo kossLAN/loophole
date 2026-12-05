@@ -1,7 +1,7 @@
 use std::collections::BTreeMap;
 use std::rc::Rc;
 
-use loophole_vm::config::{Issue, Section, VmConfig};
+use loophole_vm::config::{Issue, Os, Section, VmConfig};
 use loophole_vm::{host, run};
 use slint::{ComponentHandle as _, Model as _, ModelRc, SharedString, VecModel};
 
@@ -18,8 +18,8 @@ mod rows;
 mod show;
 
 use self::fields::{
-    TABS, create_tab, file_name, gib, gpu_window_sizes, hugepage_hints, hugepage_pools, index,
-    options, tab, text,
+    TABS, count, create_tab, file_name, gib, gpu_window_sizes, hugepage_hints, hugepage_pools,
+    index, options, tab, text,
 };
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -185,6 +185,13 @@ impl Editor {
         });
     }
 
+    pub fn creates_windows(&self) -> bool {
+        self.mode == Mode::Create
+            && self.ui.upgrade().is_some_and(|ui| {
+                Os::from_index(count(ui.global::<Edit>().get_vm().os) as usize).windows()
+            })
+    }
+
     pub fn revert(&mut self) {
         if let Some(cfg) = self.saved.clone() {
             self.generation += 1;
@@ -310,6 +317,7 @@ impl Editor {
             .map(|i| text(i.message.as_str()))
             .collect();
         edit.set_summary(text(summary));
+        edit.set_windows(draft.cfg.guest.os.windows());
         models::sync(&self.warnings, warnings);
         models::sync(&self.tab_issues, tabs);
         edit.set_dirty(self.dirty);

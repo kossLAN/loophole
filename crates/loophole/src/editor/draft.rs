@@ -3,8 +3,8 @@ use std::path::PathBuf;
 
 use loophole_vm::config::{
     self, Capture, Disk, DiskBus, DiskCache, DiskFormat, DiskSource, Forward, HugePages, Issue,
-    Mac, NetBackend, Nic, NicModel, PciAddress, PciPassthrough, Proto, Resolution, Section, UsbId,
-    UsbPassthrough, VmConfig, Windows,
+    Mac, NetBackend, Nic, NicModel, Os, PciAddress, PciPassthrough, Proto, Resolution, Section,
+    UsbId, UsbPassthrough, VmConfig,
 };
 use slint::{ComponentHandle as _, Model as _};
 
@@ -81,8 +81,9 @@ impl Editor {
                 })
                 .ok()
         });
-        cfg.guest.windows = Windows::from_index(count(vm.windows) as usize);
+        cfg.guest.os = Os::from_index(count(vm.os) as usize);
         cfg.machine.tpm = vm.tpm;
+        cfg.machine.iommu = vm.iommu;
         vm.machine_options
             .trim()
             .clone_into(&mut cfg.machine.options);

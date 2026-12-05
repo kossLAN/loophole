@@ -64,13 +64,13 @@ export component StorageTab inherits VerticalLayout {
             ListGap { }
             ListRow {
                 icon: Icons.disc-3;
-                title: "Windows image";
+                title: "Installation image";
                 subtitle: Edit.install-name != "" ? Edit.install-name : "Empty";
                 problem: Edit.issues.media != "";
                 selected: root.selected == -1;
                 clicked => { root.selected = -1; }
             }
-            ListRow {
+            if Edit.windows: ListRow {
                 icon: Icons.disc-3;
                 title: "Driver disc";
                 subtitle: !Edit.driver-disc-available ? Edit.driver-disc-hint : Edit.vm.driver-disc ? Edit.driver-disc-name : "Empty";
@@ -138,7 +138,7 @@ export component StorageTab inherits VerticalLayout {
                         FormRow {
                             label: "Attached as";
                             icon: Icons.microchip;
-                            hint: disk.bus == 0 ? "Driver built into Windows" : disk.bus == 1 ? "Needs virtio-win" : "For images installed on SATA";
+                            hint: disk.bus == 2 ? "For images installed on SATA" : !Edit.windows ? "Driver built into Linux" : disk.bus == 0 ? "Driver built into Windows" : "Needs virtio-win";
                             Select {
                                 model: Edit.options.buses;
                                 current-index <=> disk.bus;
@@ -191,9 +191,9 @@ export component StorageTab inherits VerticalLayout {
                 }
             }
             if root.selected == -1: Card {
-                title: "Windows image";
+                title: "Installation image";
                 FormRow {
-                    label: "Windows image";
+                    label: "Installation image";
                     icon: Icons.disc-3;
                     error: Edit.issues.media;
                     PathField {
@@ -205,7 +205,7 @@ export component StorageTab inherits VerticalLayout {
                     }
                 }
             }
-            if root.selected == -2: Card {
+            if root.selected == -2 && Edit.windows: Card {
                 title: "Driver disc";
                 FormRow {
                     label: "loophole driver disc";

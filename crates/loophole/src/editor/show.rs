@@ -19,9 +19,10 @@ impl Editor {
             host::free_space(&dirs::data_dir(&cfg.name))
                 .map_or_else(String::new, |free| format!("Available: {}", gib(free))),
         ));
+        edit.set_windows(cfg.guest.os.windows());
         edit.set_vm(VmEdit {
             name: text(cfg.name.as_str()),
-            windows: index(cfg.guest.windows.index()),
+            os: index(cfg.guest.os.index()),
             sockets: int(cfg.cpu.sockets),
             cores: int(cfg.cpu.cores),
             threads: int(cfg.cpu.threads),
@@ -55,6 +56,7 @@ impl Editor {
             capture: index(cfg.display.capture.index()),
             clipboard: cfg.display.clipboard,
             tpm: cfg.machine.tpm,
+            iommu: cfg.machine.iommu,
             machine_options: text(cfg.machine.options.as_str()),
             extra_args: text(cfg.machine.extra_args.join(" ")),
         });

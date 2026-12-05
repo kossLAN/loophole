@@ -1,8 +1,7 @@
 use std::path::Path;
 
 use loophole_vm::config::{
-    Capture, DiskBus, DiskCache, DiskFormat, HugePages, NetBackend, NicModel, Proto, Section,
-    Windows,
+    Capture, DiskBus, DiskCache, DiskFormat, HugePages, NetBackend, NicModel, Os, Proto, Section,
 };
 use loophole_vm::host;
 use slint::{ModelRc, SharedString, VecModel};
@@ -169,7 +168,7 @@ pub(super) fn options(gpu_window_sizes: &[u32]) -> EditOptions {
             Capture::Manual => "Ctrl+Alt+G only",
             Capture::Never => "Never",
         }),
-        windows: labels(Windows::ALL, Windows::as_str),
+        systems: labels(Os::ALL, Os::as_str),
     }
 }
 

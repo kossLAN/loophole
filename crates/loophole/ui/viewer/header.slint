@@ -116,9 +116,11 @@ export component Header inherits Rectangle {
                 icon: Icons.disc-3;
                 tooltip: "Discs";
                 enabled: root.settled;
-                items: [
-                    { text: root.vm.install-media ? "Eject Windows image" : "No Windows image", icon: Icons.eject, enabled: root.vm.install-media, danger: false },
+                items: root.vm.windows ? [
+                    { text: root.vm.install-media ? "Eject installation image" : "No installation image", icon: Icons.eject, enabled: root.vm.install-media, danger: false },
                     { text: !root.driver-disc-available ? "No driver disc yet" : root.vm.driver-disc ? "Eject driver disc" : "Insert driver disc", icon: Icons.disc-3, enabled: root.driver-disc-available, danger: false },
+                ] : [
+                    { text: root.vm.install-media ? "Eject installation image" : "No installation image", icon: Icons.eject, enabled: root.vm.install-media, danger: false },
                 ];
                 activated(i) => {
                     if (i == 0) {

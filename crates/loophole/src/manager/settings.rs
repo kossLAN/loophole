@@ -55,7 +55,7 @@ impl Manager {
         });
         on!(this, edit, on_browse_install, |m| Self::browse(
             &m,
-            "Windows installation image",
+            "Installation image",
             FileFilter::new("ISO images").glob("*.iso").glob("*.ISO"),
             None,
         ));
@@ -191,6 +191,7 @@ impl Manager {
             m.settings.clone_strong()
         };
         present(settings.window());
+        Self::want_disc(this);
     }
 
     fn ask_discard(&mut self, next: Pending) {
