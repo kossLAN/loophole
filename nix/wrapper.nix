@@ -8,8 +8,8 @@
   loophole-unwrapped,
   qemu,
   ovmf,
-  # Unset, loophole downloads the latest build of kossLAN/loophole-guest-driver.
   driver-disc ? null,
+  extraEnv ? { },
 }:
 
 let
@@ -22,7 +22,8 @@ let
   }
   // lib.optionalAttrs (driver-disc != null) {
     LOOPHOLE_DRIVER_DISC = "${driver-disc}";
-  };
+  }
+  // extraEnv;
 
   wrapperArgs = lib.mapAttrsToList (name: value: "--set-default ${name} ${value}") wrapperEnv;
 in
