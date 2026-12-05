@@ -108,6 +108,27 @@ impl CustomApplicationHandler for RawMotion {
     }
 }
 
+fn render_on_vm_gpu() {
+    if std::env::var_os("DRI_PRIME").is_some() {
+        return;
+    }
+
+    let nodes = host::render_nodes();
+
+    let Some(pci) = host::gpu(&nodes).and_then(|n| n.pci) else {
+        return;
+    };
+
+    let tag = format!(
+        "pci-{:04x}_{:02x}_{:02x}_{:x}",
+        pci.domain, pci.bus, pci.device, pci.function
+    );
+
+    unsafe {
+        std::env::set_var("DRI_PRIME", tag);
+    }
+}
+
 fn backend() -> Result<()> {
     slint::BackendSelector::new()
         .backend_name("winit".into())
@@ -323,6 +344,8 @@ fn check(name: Option<&str>) -> ExitCode {
 }
 
 fn main() -> Result<ExitCode> {
+    render_on_vm_gpu();
+
     match Cli::parse().command {
         None => manage()?,
         Some(Command::View(args)) => view(args)?,

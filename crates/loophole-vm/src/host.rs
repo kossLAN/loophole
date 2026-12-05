@@ -11,6 +11,7 @@ pub struct RenderNode {
     pub path: PathBuf,
     pub driver: String,
     pub vram: Option<u64>,
+    pub pci: Option<PciAddress>,
     pub description: String,
 }
 
@@ -105,13 +106,16 @@ fn render_nodes_in(sys: &Sys) -> Vec<RenderNode> {
                 _ => String::new(),
             };
 
+            let device = sys.link_name(&dev).unwrap_or_default();
+
             RenderNode {
                 path: Path::new("/dev/dri").join(&n),
                 driver: sys
                     .link_name(format!("{dev}/driver"))
                     .unwrap_or_else(|| "?".into()),
                 vram: sys.number(format!("{dev}/mem_info_vram_total")),
-                description: format!("{}{ids}", sys.link_name(&dev).unwrap_or_default()),
+                pci: device.parse().ok(),
+                description: format!("{device}{ids}"),
             }
         })
         .collect()
@@ -386,9 +390,7 @@ fn passthrough_in(sys: &Sys, address: PciAddress) -> Passthrough {
         return Passthrough::Missing;
     }
 
-    let bdf = address.to_string();
-
-    if gpu(&render_nodes_in(sys)).is_some_and(|n| n.description.starts_with(&bdf)) {
+    if gpu(&render_nodes_in(sys)).is_some_and(|n| n.pci == Some(address)) {
         return Passthrough::RenderGpu;
     }
 
@@ -402,6 +404,7 @@ fn passthrough_in(sys: &Sys, address: PciAddress) -> Passthrough {
         return Passthrough::NotVfio(driver);
     }
 
+    let bdf = address.to_string();
     let blockers: Vec<String> = sys
         .list(format!("/sys/kernel/iommu_groups/{group}/devices"))
         .into_iter()
