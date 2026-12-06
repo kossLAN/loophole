@@ -362,6 +362,10 @@ impl Screen {
             WindowEvent::Focused(on) => {
                 self.focused = *on;
 
+                if let Some(muter) = &self.muter {
+                    muter.set(!on);
+                }
+
                 if *on {
                     self.push_clipboard();
                 } else {

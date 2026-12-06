@@ -40,6 +40,7 @@ impl Editor {
             driver_disc: cfg.media.driver_disc,
             sound: cfg.sound.enabled,
             microphone: cfg.sound.microphone,
+            mute_unfocused: cfg.sound.mute_unfocused,
             tablet: cfg.input.tablet,
             boot_menu: cfg.boot.menu,
             boot_timeout: int(cfg.boot.menu_timeout_ms),

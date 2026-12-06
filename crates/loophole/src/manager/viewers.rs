@@ -17,6 +17,7 @@ fn screen_options(cfg: &VmConfig) -> Options {
         refresh: cfg.display.refresh_hz.map(f64::from),
         log_stats: false,
         capture: cfg.display.capture,
+        mute_unfocused: cfg.mute_unfocused().then(|| cfg.name.clone()),
     }
 }
 
@@ -169,6 +170,7 @@ impl Manager {
     pub(super) fn sync_viewers(this: &Rc<RefCell<Self>>) {
         let mut attach = Vec::new();
         let mut detach = Vec::new();
+        let mut mute = Vec::new();
         {
             let mut m = this.borrow_mut();
             let m = &mut *m;
@@ -180,6 +182,13 @@ impl Manager {
                 if state.running() && !v.attached {
                     if let Some(vm) = vm {
                         attach.push((v.screen.clone(), vm.cfg.clone()));
+                    }
+                } else if state.running() && v.attached {
+                    if let Some(vm) = vm {
+                        mute.push((
+                            v.screen.clone(),
+                            vm.cfg.mute_unfocused().then(|| vm.cfg.name.clone()),
+                        ));
                     }
                 } else if !state.running() && v.attached {
                     detach.push(v.screen.clone());
@@ -208,6 +217,10 @@ impl Manager {
             let run = RunPaths::new(&cfg.name);
             screen.borrow_mut().set_options(screen_options(&cfg));
             Screen::attach(&screen, run.qmp(), cfg.clipboard().then(|| run.clipboard()));
+        }
+
+        for (screen, name) in mute {
+            screen.borrow_mut().set_mute_unfocused(name);
         }
     }
 }

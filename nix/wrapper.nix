@@ -5,6 +5,7 @@
   copyDesktopItems,
   makeDesktopItem,
   swtpm,
+  pipewire,
   loophole-unwrapped,
   qemu,
   ovmf,
@@ -19,6 +20,8 @@ let
     LOOPHOLE_OVMF_CODE = "${ovmf}/FV/OVMF_CODE.fd";
     LOOPHOLE_OVMF_VARS = "${ovmf}/FV/OVMF_VARS.fd";
     LOOPHOLE_SWTPM = "${swtpm}/bin/swtpm";
+    LOOPHOLE_PW_DUMP = "${pipewire}/bin/pw-dump";
+    LOOPHOLE_PW_CLI = "${pipewire}/bin/pw-cli";
   }
   // lib.optionalAttrs (driver-disc != null) {
     LOOPHOLE_DRIVER_DISC = "${driver-disc}";

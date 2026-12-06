@@ -61,6 +61,7 @@ impl Editor {
         cfg.media.driver_disc = vm.driver_disc;
         cfg.sound.enabled = vm.sound;
         cfg.sound.microphone = vm.microphone;
+        cfg.sound.mute_unfocused = vm.mute_unfocused;
         cfg.input.tablet = vm.tablet;
         cfg.boot.menu = vm.boot_menu;
         cfg.boot.menu_timeout_ms = count(vm.boot_timeout);

@@ -6,6 +6,7 @@ use std::time::{Duration, Instant};
 
 use loophole_display::dmabuf::BufferKey;
 use loophole_display::{Display, Source};
+use loophole_vm::audio::Muter;
 use loophole_vm::{Capture, qmp};
 use slint::winit_030::WinitWindowAccessor as _;
 use slint::winit_030::winit::keyboard::ModifiersState;
@@ -31,6 +32,7 @@ pub struct Options {
     pub refresh: Option<f64>,
     pub log_stats: bool,
     pub capture: Capture,
+    pub mute_unfocused: Option<String>,
 }
 
 fn fit(w: f64, h: f64, fw: f64, fh: f64) -> (f64, f64, f64, f64) {
@@ -68,6 +70,7 @@ pub struct Screen {
 
     keyboard_to_guest: bool,
     focused: bool,
+    muter: Option<Muter>,
     captured: bool,
     capture_requested: bool,
     hidden_confirmed: bool,
@@ -132,6 +135,7 @@ impl Screen {
                 wheel: 0.0,
                 keyboard_to_guest: true,
                 focused: true,
+                muter: None,
                 captured: false,
                 capture_requested: false,
                 hidden_confirmed: false,
@@ -230,8 +234,28 @@ impl Screen {
         self.on_gone = Some(Rc::new(f));
     }
 
+    fn sync_muter(&mut self) {
+        let target = self
+            .opts
+            .mute_unfocused
+            .as_deref()
+            .filter(|_| self.display.is_some());
+
+        if self.muter.as_ref().map(Muter::name) != target {
+            self.muter = target.and_then(|name| Muter::spawn(name.to_owned(), !self.focused));
+        }
+    }
+
+    pub fn set_mute_unfocused(&mut self, name: Option<String>) {
+        if self.opts.mute_unfocused != name {
+            self.opts.mute_unfocused = name;
+            self.sync_muter();
+        }
+    }
+
     pub fn set_options(&mut self, opts: Options) {
         self.opts = opts;
+        self.sync_muter();
         self.capture_requested = false;
         self.hidden_confirmed = false;
         self.sent_size = None;
@@ -293,6 +317,7 @@ impl Screen {
                 s.display = Some(display);
                 s.input = Some(itx);
                 s.clipboard = link;
+                s.sync_muter();
                 s.sent_size = None;
                 s.sent_refresh = None;
                 s.shown_key = None;
@@ -376,6 +401,7 @@ impl Screen {
         s.display = None;
         s.input = None;
         s.clipboard = None;
+        s.muter = None;
         s.cursor = None;
         s.shown_memory = None;
         s.probe_timer.stop();

@@ -367,6 +367,7 @@ pub struct UsbPassthrough {
 pub struct Sound {
     pub enabled: bool,
     pub microphone: bool,
+    pub mute_unfocused: bool,
 }
 
 impl Default for Sound {
@@ -374,6 +375,7 @@ impl Default for Sound {
         Self {
             enabled: true,
             microphone: false,
+            mute_unfocused: false,
         }
     }
 }
@@ -511,6 +513,10 @@ impl VmConfig {
 
     pub const fn clipboard(&self) -> bool {
         self.guest.os.windows() && self.display.clipboard
+    }
+
+    pub const fn mute_unfocused(&self) -> bool {
+        self.sound.enabled && self.sound.mute_unfocused
     }
 
     pub fn owned_images(&self) -> Vec<&Path> {

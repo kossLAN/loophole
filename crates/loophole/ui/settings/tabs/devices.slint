@@ -164,6 +164,16 @@ export component DevicesTab inherits HorizontalLayout {
                     label: "Microphone";
                 }
             }
+            FormRow {
+                label: "Mute in background";
+                icon: Icons.volume-x;
+                hint: "Silence the VM while its viewer is unfocused";
+                Switch {
+                    checked <=> Edit.vm.mute-unfocused;
+                    enabled: Edit.vm.sound;
+                    label: "Mute in background";
+                }
+            }
         }
     }
 }

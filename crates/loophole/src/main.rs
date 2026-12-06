@@ -153,8 +153,8 @@ pub fn viewer_window() -> Result<ViewerWindow> {
 }
 
 fn view(args: ViewArgs) -> Result<()> {
-    let (qmp, clipboard, display) = match (args.qmp, args.name) {
-        (Some(qmp), _) => (qmp, None, config::Display::default()),
+    let (qmp, clipboard, display, mute_unfocused) = match (args.qmp, args.name) {
+        (Some(qmp), _) => (qmp, None, config::Display::default(), None),
         (None, Some(name)) => {
             let cfg = config::load(&name)?;
 
@@ -164,7 +164,9 @@ fn view(args: ViewArgs) -> Result<()> {
 
             let run = RunPaths::new(&name);
             let clipboard = cfg.clipboard().then(|| run.clipboard());
-            (run.qmp(), clipboard, cfg.display)
+            let mute_unfocused = cfg.mute_unfocused().then_some(name);
+
+            (run.qmp(), clipboard, cfg.display, mute_unfocused)
         },
         (None, None) => unreachable!("clap requires one"),
     };
@@ -181,6 +183,7 @@ fn view(args: ViewArgs) -> Result<()> {
         refresh: args.refresh.or_else(|| display.refresh_hz.map(f64::from)),
         log_stats: args.stats,
         capture: args.capture.unwrap_or(display.capture),
+        mute_unfocused,
     };
     let screen = Screen::install(&ui, opts);
     screen.borrow_mut().set_on_gone(|| {
